@@ -64,6 +64,8 @@
 }
 
 
+.lol-mobile-event-feed { display: none; }
+
 /* Live match: portrait broadcast layout */
 @media (orientation: portrait) {
   :root[data-platform="android"] .lol-live-root {
