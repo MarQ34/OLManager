@@ -63,6 +63,26 @@ jobs:
           find src-tauri/gen/android/app/build/outputs -type f -name '*.apk' -exec cp {} dist-apk/ \;
           test -n "$(find dist-apk -maxdepth 1 -type f -name '*.apk' -print -quit)"
 
+      - name: Sign APK for device installation
+        shell: bash
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          UNSIGNED="$(find dist-apk -maxdepth 1 -type f -name "*-unsigned.apk" -print -quit)"
+          test -n "$UNSIGNED"
+          zipalign -f -p 4 "$UNSIGNED" dist-apk/OLManager-Android-ARM64-aligned.apk
+          keytool -genkeypair -v \\
+            -keystore "$RUNNER_TEMP/olmanager-debug.keystore" \\
+            -storepass android -keypass android \\
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \\
+            -dname "CN=Android Debug,O=Android,C=US"
+          "$BUILD_TOOLS/apksigner" sign \\
+            --ks "$RUNNER_TEMP/olmanager-debug.keystore" \\
+            --ks-pass pass:android --key-pass pass:android \\
+            --out dist-apk/OLManager-Android-ARM64.apk \\
+            dist-apk/OLManager-Android-ARM64-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose dist-apk/OLManager-Android-ARM64.apk
+          rm -f "$UNSIGNED" dist-apk/OLManager-Android-ARM64-aligned.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
