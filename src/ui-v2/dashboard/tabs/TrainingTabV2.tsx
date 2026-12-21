@@ -479,7 +479,7 @@ export function TrainingTabV2({
 
   // ─── Render ──────────────────────────────────────────────────
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
+    <div className="android-training-tab flex h-full flex-col gap-4 overflow-y-auto p-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0">
         <TabsList variant="line">
           <TabsTrigger value="training">
