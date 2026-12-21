@@ -42,9 +42,7 @@ interface Props {
 const SPEEDS = [
   { id: "x1", value: 4 },
   { id: "x2", value: 8 },
-  { id: "x4", value: 16 },
-  { id: "x8", value: 32 },
-  { id: "x12", value: 48 }
+  { id: "x5", value: 20 },
 ];
 
 const DDRAGON_VERSION = "14.24.1";
@@ -383,6 +381,7 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
   const [running, setRunning] = useState(true);
   const [isSkipping, setIsSkipping] = useState(false);
   const [skipWarningOpen, setSkipWarningOpen] = useState(false);
+  const [skipError, setSkipError] = useState<string | null>(null);
   const [isMobileLayout, setIsMobileLayout] = useState(false);
   const [speed, setSpeed] = useState(4);
   const aiMode: LolSimV1AiMode = "hybrid";
@@ -923,6 +922,13 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
   const handleSkipMatch = async () => {
     if (isSkipping) return;
 
+    const backendClient = backendClientRef.current;
+    if (!backendClient || !backendStateRef.current) {
+      setSkipError("Silnik meczu jeszcze sie uruchamia. Sprobuj ponownie za chwile.");
+      return;
+    }
+
+    setSkipError(null);
     setSkipWarningOpen(false);
     setIsSkipping(true);
     setRunning(false);
@@ -930,29 +936,54 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
     backendTickInFlightRef.current = false;
 
     try {
-      const stateNow = currentState();
-      const predictiveState: LolSimV1RuntimeState = {
-        timeSec: stateNow?.timeSec ?? 0,
+      // Use the same Rust session and simulation state as live playback.
+      // Skip mode changes execution throughput, not the match rules or result.
+      const response = await backendClient.skipToEnd({
+        dtSec: 0.05,
+        speed: 12,
+        maxTicks: 3600,
+      });
+      if (backendClientRef.current !== backendClient) return;
+
+      backendStateRef.current = response.state;
+      backendPendingDtRef.current = 0;
+      finishedRef.current = true;
+      setTick((value) => value + 1);
+
+      const finalState: LolSimV1RuntimeState = {
+        ...response.state,
         running: false,
-        winner: stateNow?.winner ?? null,
-        showWalls: false,
-        champions: stateNow?.champions ?? [],
-        minions: stateNow?.minions ?? [],
-        structures: stateNow?.structures ?? [],
-        objectives: stateNow?.objectives ?? createDefaultObjectivesState(),
-        neutralTimers: stateNow?.neutralTimers ?? createEmptyNeutralTimersState(),
-        stats: stateNow?.stats ?? {
-          blue: { kills: 0, towers: 0, dragons: 0, barons: 0, gold: 0 },
-          red: { kills: 0, towers: 0, dragons: 0, barons: 0, gold: 0 },
-        },
-        events: stateNow?.events ?? [],
-        speed: stateNow?.speed ?? speed,
+        goldDiffTimeline: [...goldDiffTimelineRef.current],
+      };
+      const effectiveBlueTeamId = blueTeamId ?? snapshot.home_team.id;
+      const homeIsBlue = snapshot.home_team.id === effectiveBlueTeamId;
+      const homeWon = (homeIsBlue && response.winner === "blue")
+        || (!homeIsBlue && response.winner === "red");
+      const finishEvent: MatchEvent = {
+        minute: Math.floor((response.elapsedSimulatedSec ?? finalState.timeSec) / 60),
+        event_type: "NexusDestroyed",
+        side: homeWon ? "Home" : "Away",
+        zone: "Midfield",
+        player_id: null,
+        secondary_player_id: null,
       };
 
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      onFullTime(predictiveState, { source: "skip" });
+      onImportantEvent(finishEvent);
+      onSnapshotUpdate({
+        ...snapshot,
+        phase: "Finished",
+        current_minute: Math.floor((response.elapsedSimulatedSec ?? finalState.timeSec) / 60),
+        home_score: homeWon ? 1 : 0,
+        away_score: homeWon ? 0 : 1,
+        events: mergeMatchEvents(snapshot.events, [
+          ...mapRuntimeEventsToMatchEvents(finalState.events, effectiveBlueTeamId, snapshot.home_team.id),
+          finishEvent,
+        ]),
+      });
+      onFullTime(finalState, { source: "skip" });
     } catch (error) {
-      console.error("[LolMatchLive] skip failed", error);
+      console.error("[LolMatchLive] skip-to-end failed", error);
+      setSkipError(error instanceof Error ? error.message : "Nie udalo sie dokonczyc symulacji.");
       setRunning(true);
     } finally {
       setIsSkipping(false);
@@ -962,10 +993,10 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
   void tick;
 
   return (
-    <div className="relative min-h-0 flex-1 overflow-auto scrollbar-v2 bg-[#050505] text-white">
+    <div className="lol-live-root relative min-h-0 flex-1 overflow-auto scrollbar-v2 bg-[#050505] text-white">
       <div className="flex h-full w-full flex-col items-center justify-start px-[5%] pt-[2.5%]">
         <div className="map-container flex w-full flex-[0_0_auto] flex-col items-center justify-center">
-          <div className="relative mb-2 w-full px-2 pb-6 sm:px-4 sm:pb-9">
+          <div className="lol-live-scoreboard relative mb-2 w-full px-2 pb-6 sm:px-4 sm:pb-9">
             <style>{`
               @keyframes lolFeedSlideIn {
                 0% { opacity: 0; transform: translateX(-16px) scale(0.98); }
@@ -1050,7 +1081,7 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
             </div>
           </div>
 
-          <div className="flex w-full flex-col items-center gap-3 px-2 lg:flex-row lg:items-stretch lg:justify-center">
+          <div className="lol-live-stage flex w-full flex-col items-center gap-3 px-2 lg:flex-row lg:items-stretch lg:justify-center">
             {!isMobileLayout ? (
               <div className="w-full max-w-[260px] lg:w-[246px]">
                 <div className="flex flex-col gap-[7px]">
@@ -1100,14 +1131,14 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
               </div>
             ) : null}
 
-            <div className="relative flex min-w-0 flex-1 items-center justify-center">
+            <div className="lol-live-canvas-wrap relative flex min-w-0 flex-1 items-center justify-center">
               <canvas
                 ref={canvasRef}
-                className="h-[clamp(220px,44vh,680px)] w-auto max-w-full object-contain sm:h-[clamp(260px,50vh,720px)]"
+                className="lol-live-canvas h-[clamp(220px,44vh,680px)] w-auto max-w-full object-contain sm:h-[clamp(260px,50vh,720px)]"
               />
             </div>
 
-            <div className="w-full max-w-[260px] lg:w-[246px]">
+            <div className="lol-live-controls w-full max-w-[260px] lg:w-[246px]">
               <div className="rounded border border-cyan-500/30 bg-black/70 p-2">
                 <div className="mb-2 text-2xs font-semibold uppercase tracking-[0.6px] text-cyan-200/90">
                   {t("match.liveControls")}
@@ -1115,6 +1146,13 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
                 <div className="grid grid-cols-2 gap-1 text-2xs">
                   <button className="rounded border border-cyan-500/30 bg-black/60 px-2 py-1 text-white/90" onClick={() => setRunning((v) => !v)}>
                     {running ? t("match.pause") : t("match.play")}
+                  </button>
+                  <button
+                    className="rounded border border-amber-400/40 bg-amber-500/10 px-2 py-1 font-semibold text-amber-100"
+                    onClick={() => void handleSkipMatch()}
+                    disabled={isSkipping}
+                  >
+                    {isSkipping ? "Symulowanie..." : t("match.skipToEnd", "Symuluj do konca")}
                   </button>
 
                   <button className="col-span-2 rounded border border-cyan-500/30 bg-black/60 px-2 py-1 text-white/90" onClick={handleReset}>
@@ -1130,12 +1168,13 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
                     </button>
                   ))}
                 </div>
+                {skipError ? <p role="alert" className="mt-2 text-xs text-rose-300">{skipError}</p> : null}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="hud-board w-full flex-1 flex flex-col">
+        <div className="lol-live-hud hud-board w-full flex-1 flex flex-col">
           <div className="flex-1 overflow-hidden">
             <LecLowerThirdPanel champions={state?.champions ?? []} championByPlayerId={championByPlayerId} timeSec={state?.timeSec ?? 0} />
           </div>
