@@ -466,3 +466,212 @@
     display: none !important;
   }
 }
+
+
+/* Mobile roster, player market and staff management */
+@media (max-width: 760px) {
+  :root[data-platform="android"] .squad-tab,
+  :root[data-platform="android"] .players-tab,
+  :root[data-platform="android"] .staff-tab,
+  :root[data-platform="android"] .staff-profile-v2,
+  :root[data-platform="android"] .player-profile-v2 {
+    min-width: 0;
+    height: 100%;
+    padding: 10px;
+    gap: 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-lineup-card,
+  :root[data-platform="android"] .squad-tab .squad-bench-card,
+  :root[data-platform="android"] .players-tab .players-table-card {
+    height: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  :root[data-platform="android"] .squad-tab [data-testid="active-lineup"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 8px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row {
+    display: grid;
+    grid-template-columns: 26px 38px minmax(0, 1fr) auto;
+    gap: 7px;
+    min-width: 0;
+    padding: 9px 7px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.42);
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row > button:first-of-type,
+  :root[data-platform="android"] .squad-tab .squad-player-row > button:first-of-type img {
+    width: 36px;
+    height: 36px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row > div:nth-child(3) {
+    grid-column: 3;
+    min-width: 0;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row > div:nth-child(3) p {
+    font-size: 13px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    font-size: 10px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row > div:last-child {
+    grid-column: 4;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-player-row > div:last-child button {
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-empty-slot {
+    min-width: 0;
+    padding: 9px 7px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-empty-slot select {
+    min-height: 38px;
+    max-width: none;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-bench-card > div:last-child {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-bench-card > div:last-child > div {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-bench-card input {
+    min-height: 40px;
+    width: 100%;
+    max-width: none;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-card {
+    overflow: visible;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-card > div:first-child {
+    padding: 12px;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-card > div:first-child > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-card input,
+  :root[data-platform="android"] .players-tab .players-table-card select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    flex: 1 1 100%;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-card button {
+    min-height: 38px;
+  }
+
+  :root[data-platform="android"] .players-tab .players-table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  :root[data-platform="android"] .players-tab table {
+    min-width: 680px;
+  }
+
+  :root[data-platform="android"] .staff-tab {
+    overflow-y: auto;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-toolbar > div,
+  :root[data-platform="android"] .staff-tab .staff-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-toolbar > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-toolbar button {
+    min-height: 38px;
+    padding: 6px 9px;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-impact-banner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-impact-banner > span:first-child {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-grid {
+    min-height: 0;
+    overflow: visible;
+    gap: 9px;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-grid > div {
+    min-width: 0;
+  }
+
+  :root[data-platform="android"] .staff-tab .staff-grid > div > div {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  :root[data-platform="android"] .staff-profile-v2 > div:first-of-type > div {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  :root[data-platform="android"] .staff-profile-v2 h1 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-platform="android"] .staff-profile-v2 .size-24 {
+    width: 64px;
+    height: 64px;
+  }
+}
