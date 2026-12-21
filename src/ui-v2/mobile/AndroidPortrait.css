@@ -229,3 +229,11 @@
     display: none;
   }
 }
+
+:root[data-platform="android"] .app-titlebar {
+  display: none !important;
+}
+
+:root[data-platform="android"] .ol-mobile-root > div:not(.min-h-0) {
+  min-width: 0;
+}
