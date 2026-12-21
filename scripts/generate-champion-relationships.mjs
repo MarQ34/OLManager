@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const legacyCatalog = JSON.parse(readFileSync(new URL("../assets/simulation/champions.json", import.meta.url), "utf8"));
 const legacy = legacyCatalog.data;
@@ -108,4 +108,5 @@ const dataset = {
   synergies,
 };
 
+mkdirSync(new URL("../data/champions/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../data/champions/champion-relationships.v1.json", import.meta.url), `${JSON.stringify(dataset, null, 2)}\n`);
