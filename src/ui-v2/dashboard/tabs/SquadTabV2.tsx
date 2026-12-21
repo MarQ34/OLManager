@@ -585,7 +585,7 @@ export function SquadTabV2({
                     <button
                       type="button"
                       onClick={() => onSelectPlayer(player.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30"
+                      className="squad-bench-row flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30"
                     >
                       {/* Role icon */}
                       <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50">
