@@ -675,3 +675,30 @@
     height: 64px;
   }
 }
+
+
+@media (max-width: 760px) {
+  :root[data-platform="android"] .squad-tab .squad-bench-card > div:last-child > div > .squad-bench-row {
+    display: grid;
+    grid-template-columns: 26px 36px minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+    padding: 9px 5px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-bench-row > div:nth-of-type(2) {
+    min-width: 0;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-bench-row > div:nth-of-type(2) p:first-child {
+    font-size: 13px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-lineup-card > div:first-child {
+    padding: 12px;
+  }
+
+  :root[data-platform="android"] .squad-tab .squad-lineup-card select {
+    min-width: 0;
+  }
+}
