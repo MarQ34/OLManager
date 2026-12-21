@@ -10,6 +10,7 @@ import { TitleBarV2 } from "./components/TitleBarV2";
 import ErrorBoundary from "./components/ErrorBoundary";
 import FloatingBugButton from "@/ui-v2/_legacy/components/dashboard/FloatingBugButton";
 import i18n from "@/i18n";
+import "./mobile/AndroidPortrait.css";
 
 const MainMenu = lazy(() => import("@/ui-v2/_legacy/pages/MainMenu"));
 const TeamSelectionV2 = lazy(() => import("@/ui-v2/pages/TeamSelectionV2"));
@@ -142,6 +143,9 @@ export default function AppV2() {
     const isAndroid = /Android/i.test(window.navigator.userAgent);
     if (!isAndroid) return;
 
+    document.documentElement.dataset.platform = "android";
+    document.documentElement.dataset.orientation = "portrait";
+
     let cancelled = false;
 
     const applyAndroidImmersive = async () => {
@@ -157,7 +161,7 @@ export default function AppV2() {
       } catch {}
       try {
         if (screen.orientation?.lock) {
-          await screen.orientation.lock("landscape");
+          await screen.orientation.lock("portrait");
         }
       } catch {}
     };
@@ -175,6 +179,7 @@ export default function AppV2() {
 
     return () => {
       cancelled = true;
+      delete document.documentElement.dataset.orientation;
       window.removeEventListener("focus", onVisible);
       document.removeEventListener("visibilitychange", onVisible);
     };
@@ -236,7 +241,7 @@ export default function AppV2() {
   }, []);
 
   return (
-    <div className="flex h-screen flex-col dark">
+    <div className="ol-mobile-root flex h-screen flex-col dark">
       <TitleBarV2 />
       <div className="flex min-h-0 flex-1 flex-col">
         <ErrorBoundary>
