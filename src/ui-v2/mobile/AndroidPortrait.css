@@ -268,7 +268,7 @@
   :root[data-platform="android"] .dashboard-sidebar > button,
   :root[data-platform="android"] .dashboard-sidebar > [data-orientation],
   :root[data-platform="android"] .dashboard-sidebar > div:last-child,
-  :root[data-platform="android"] .dashboard-sidebar > nav > div:not(:first-child) > div:first-child {
+  :root[data-platform="android"] .dashboard-sidebar > nav > .dashboard-nav-section {
     display: none !important;
   }
 
@@ -406,28 +406,28 @@
     padding-bottom: 12px;
   }
 
-  :root[data-platform="android"] .dashboard-main .grid {
+  :root[data-platform="android"] .dashboard-main > div.flex-1 > .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 10px;
   }
 
-  :root[data-platform="android"] .dashboard-main .grid > div {
+  :root[data-platform="android"] .dashboard-main > div.flex-1 > .grid > div {
     min-width: 0;
     width: 100%;
   }
 
-  :root[data-platform="android"] .dashboard-main .grid > div.flex.gap-4 {
+  :root[data-platform="android"] .dashboard-main > div.flex-1 > .grid > div.flex.gap-4 {
     flex-direction: column;
     gap: 10px;
   }
 
-  :root[data-platform="android"] .dashboard-main .grid > div.flex.gap-4 > div {
+  :root[data-platform="android"] .dashboard-main > div.flex-1 > .grid > div.flex.gap-4 > div {
     width: 100%;
     min-width: 0;
   }
 
-  :root[data-platform="android"] .dashboard-main .grid .text-xl {
+  :root[data-platform="android"] .dashboard-main > div.flex-1 > .grid .text-xl {
     font-size: 1rem;
   }
 
