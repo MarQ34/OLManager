@@ -442,7 +442,7 @@ export default function DashboardV2() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden bg-background text-foreground">
+    <div className="dashboard-shell flex min-h-0 flex-1 overflow-hidden bg-background text-foreground">
       <DashboardSidebarV2
         activeTab={profileNavigation.activeTab}
         onNavClick={handleNavClick}
@@ -482,7 +482,7 @@ export default function DashboardV2() {
       />
       <FiredModal />
 
-      <main className="flex flex-1 flex-col overflow-hidden scrollbar-v2">
+      <main className="dashboard-main flex flex-1 flex-col overflow-hidden scrollbar-v2">
         <DashboardHeaderV2
           activeTabLabel={activeTabLabel}
           currentDate={currentDate}
