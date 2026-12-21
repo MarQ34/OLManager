@@ -8,8 +8,6 @@ import { PrototypeSimulation } from "@/ui-v2/_legacy/components/match/lol-protot
 import type { ChampionCombatProfile } from "@/ui-v2/_legacy/components/match/lol-prototype/engine/simulation";
 import type { MatchState } from "@/ui-v2/_legacy/components/match/lol-prototype/engine/types";
 import {
-  createDefaultObjectivesState,
-  createEmptyNeutralTimersState,
   type LolChampionUltimateProfile,
   type LolSimV1AiMode,
   type LolSimV1PolicyConfig,
@@ -380,7 +378,6 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
   const [seed] = useState(randomSeed10Digits);
   const [running, setRunning] = useState(true);
   const [isSkipping, setIsSkipping] = useState(false);
-  const [skipWarningOpen, setSkipWarningOpen] = useState(false);
   const [skipError, setSkipError] = useState<string | null>(null);
   const [isMobileLayout, setIsMobileLayout] = useState(false);
   const [speed, setSpeed] = useState(4);
@@ -929,7 +926,6 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
     }
 
     setSkipError(null);
-    setSkipWarningOpen(false);
     setIsSkipping(true);
     setRunning(false);
     backendPendingDtRef.current = 0;
@@ -1198,38 +1194,6 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
           <div className="pb-2" />
         </div>
       </div>
-
-      {skipWarningOpen && !isSkipping ? (
-        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/55">
-          <div className="w-[min(92vw,520px)] rounded border border-red-500/45 bg-[linear-gradient(180deg,rgba(44,8,10,0.95)_0%,rgba(24,5,6,0.95)_100%)] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.6)]">
-            <h3 className="text-sm font-bold uppercase tracking-[0.5px] text-red-200">
-              {t("match.skipWarningTitle")}
-            </h3>
-            <p className="mt-2 text-sm text-red-100/90">
-              {t(
-                "match.skipWarningBody",
-                "Skip Match now re-simulates from minute 0. You will lose all progress from this live match.",
-              )}
-            </p>
-            <div className="mt-4 flex items-center justify-end gap-2">
-              <button
-                className="rounded border border-white/20 bg-black/45 px-3 py-1.5 text-xs text-white/85"
-                onClick={() => setSkipWarningOpen(false)}
-              >
-                {t("match.cancel")}
-              </button>
-              <button
-                className="rounded border border-red-400/50 bg-red-600/25 px-3 py-1.5 text-xs font-semibold text-red-100"
-                onClick={() => {
-                  void handleSkipMatch();
-                }}
-              >
-                {t("match.resimFromZero")}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {isSkipping ? (
         <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
