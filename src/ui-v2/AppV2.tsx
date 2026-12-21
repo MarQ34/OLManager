@@ -25,7 +25,9 @@ const SCALE_MAP: Record<string, string> = {
   xlarge: "20px",
 };
 
-const AUTO_CHECK_UPDATES = import.meta.env.PROD;
+const IS_MOBILE_PLATFORM =
+  typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent);
+const AUTO_CHECK_UPDATES = import.meta.env.PROD && !IS_MOBILE_PLATFORM;
 
 /// Maps frontend routes to Discord Rich Presence state keys.
 /// Unmapped routes fall through to the `_` default in the backend.
