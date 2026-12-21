@@ -246,7 +246,7 @@ function Group({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-3 pt-4 pb-1 font-heading text-[10px] uppercase tracking-widest text-muted-foreground/70">
+    <div className="dashboard-nav-section px-3 pt-4 pb-1 font-heading text-[10px] uppercase tracking-widest text-muted-foreground/70">
       {children}
     </div>
   );
