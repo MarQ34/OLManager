@@ -48,6 +48,11 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Prepare champion datasets
+        run: |
+          node scripts/generate-champion-relationships.mjs
+          node scripts/ensure-champion-timings.mjs
+
       - name: Build arm64 APK
         run: npm run tauri android build -- --apk --target aarch64 --ci
 
