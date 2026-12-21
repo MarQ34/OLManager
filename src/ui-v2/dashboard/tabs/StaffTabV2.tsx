@@ -130,9 +130,9 @@ export function StaffTabV2({ gameState, onGameUpdate, mode = "club", onSelectSta
   };
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
+    <div className="staff-tab flex h-full flex-col gap-4 p-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="staff-toolbar flex flex-wrap items-center gap-3">
         {isWorldMode ? (
           <div className="rounded-lg border border-border bg-card px-4 py-1.5">
             <p className="font-heading text-xs font-bold uppercase tracking-wider text-foreground">
@@ -223,7 +223,7 @@ export function StaffTabV2({ gameState, onGameUpdate, mode = "club", onSelectSta
 
       {/* Team impact banner */}
       {view === "mystaff" && myStaff.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5">
+        <div className="staff-impact-banner flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5">
           <span className="font-heading text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             {t("staff.lolImpactTeamTitle")}
           </span>
@@ -289,7 +289,7 @@ export function StaffTabV2({ gameState, onGameUpdate, mode = "club", onSelectSta
           </div>
         </div>
       ) : (
-        <div className="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-2 xl:grid-cols-3">
+        <div className="staff-grid grid min-h-0 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-2 xl:grid-cols-3">
           {pageData.map((staff) => {
             const roleIcon = ROLE_ICONS[staff.role] || <GraduationCap className="size-4" />;
             const age = calcAge(staff.date_of_birth, gameState.clock.current_date);
