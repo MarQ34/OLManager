@@ -239,3 +239,200 @@
 :root[data-platform="android"] .ol-mobile-root > div:not(.min-h-0) {
   min-width: 0;
 }
+
+
+/* Dashboard mobile navigation and compact command bar */
+@media (max-width: 760px) {
+  :root[data-platform="android"] .dashboard-shell {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar {
+    position: fixed;
+    z-index: 100;
+    inset: auto 0 0;
+    display: flex;
+    width: 100%;
+    height: calc(66px + env(safe-area-inset-bottom));
+    min-height: 66px;
+    flex-direction: column;
+    border: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: rgba(8, 15, 29, 0.97);
+    backdrop-filter: blur(18px);
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > div:first-child,
+  :root[data-platform="android"] .dashboard-sidebar > button,
+  :root[data-platform="android"] .dashboard-sidebar > [data-orientation],
+  :root[data-platform="android"] .dashboard-sidebar > div:last-child,
+  :root[data-platform="android"] .dashboard-sidebar > nav > div:not(:first-child) > div:first-child {
+    display: none !important;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 7px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav > div {
+    display: contents;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav button {
+    display: flex;
+    width: 64px;
+    min-width: 64px;
+    min-height: 54px;
+    height: 54px;
+    flex: 0 0 64px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 9px;
+    padding: 4px 2px;
+    text-align: center;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav button span {
+    width: 100%;
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-size: 8px;
+    line-height: 1.15;
+    letter-spacing: 0.025em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :root[data-platform="android"] .dashboard-sidebar > nav button > span:last-child:not(:first-child) {
+    display: none;
+  }
+
+  :root[data-platform="android"] .dashboard-main {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  :root[data-platform="android"] .dashboard-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    height: auto;
+    min-height: 58px;
+    padding: 7px 10px;
+  }
+
+  :root[data-platform="android"] .dashboard-header h1 {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 12px;
+  }
+
+  :root[data-platform="android"] .dashboard-phase {
+    grid-column: 1;
+    grid-row: 2;
+    width: fit-content;
+    padding: 2px 6px;
+  }
+
+  :root[data-platform="android"] .dashboard-phase span {
+    font-size: 8px;
+  }
+
+  :root[data-platform="android"] .dashboard-date {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    padding: 3px 6px;
+  }
+
+  :root[data-platform="android"] .dashboard-date span {
+    font-size: 9px;
+  }
+
+  :root[data-platform="android"] .dashboard-actions {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    gap: 4px;
+  }
+
+  :root[data-platform="android"] .dashboard-actions > button,
+  :root[data-platform="android"] .dashboard-actions > div > button {
+    min-height: 30px;
+    height: 30px;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  :root[data-platform="android"] .dashboard-header > button {
+    min-height: 30px;
+    height: 30px;
+  }
+
+  :root[data-platform="android"] .dashboard-header > button:has(svg) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :root[data-platform="android"] .dashboard-header > button:has(svg) + [data-orientation] {
+    display: none;
+  }
+
+  :root[data-platform="android"] .dashboard-main > div.flex-1.overflow-y-auto {
+    padding-bottom: 12px;
+  }
+
+  :root[data-platform="android"] .dashboard-main .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  :root[data-platform="android"] .dashboard-main .grid > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  :root[data-platform="android"] .dashboard-main .grid > div.flex.gap-4 {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :root[data-platform="android"] .dashboard-main .grid > div.flex.gap-4 > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :root[data-platform="android"] .dashboard-main .grid .text-xl {
+    font-size: 1rem;
+  }
+
+  :root[data-platform="android"] .dashboard-main button,
+  :root[data-platform="android"] .dashboard-main [role="button"] {
+    min-height: 40px;
+  }
+}
