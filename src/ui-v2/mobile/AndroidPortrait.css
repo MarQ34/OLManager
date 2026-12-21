@@ -62,3 +62,170 @@
     visibility: hidden;
   }
 }
+
+
+/* Live match: portrait broadcast layout */
+@media (orientation: portrait) {
+  :root[data-platform="android"] .lol-live-root {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+    scrollbar-width: none;
+  }
+
+  :root[data-platform="android"] .lol-live-root::-webkit-scrollbar {
+    display: none;
+  }
+
+  :root[data-platform="android"] .lol-live-scoreboard {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 22px;
+  }
+
+  :root[data-platform="android"] .lol-live-scoreboard > div:first-of-type {
+    height: 48px;
+  }
+
+  :root[data-platform="android"] .lol-live-scoreboard > div:first-of-type > div {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  :root[data-platform="android"] .lol-live-scoreboard > div:first-of-type img {
+    max-width: 24px;
+    max-height: 24px;
+  }
+
+  :root[data-platform="android"] .lol-live-scoreboard > div:first-of-type .text-4xl {
+    font-size: 1.35rem;
+  }
+
+  :root[data-platform="android"] .lol-live-stage {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0;
+  }
+
+  :root[data-platform="android"] .lol-live-canvas-wrap {
+    width: 100%;
+    min-height: 0;
+    flex: 0 0 auto;
+    padding: 0;
+  }
+
+  :root[data-platform="android"] .lol-live-canvas {
+    display: block;
+    width: min(100%, 430px);
+    height: auto;
+    max-height: 43dvh;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+  }
+
+  :root[data-platform="android"] .lol-mobile-event-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    max-height: 112px;
+    overflow-y: auto;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 8px;
+    background: rgba(3, 10, 22, 0.92);
+    padding: 6px 8px;
+  }
+
+  :root[data-platform="android"] .lol-mobile-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    color: rgba(241, 245, 249, 0.9);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  :root[data-platform="android"] .lol-mobile-event-time {
+    flex: 0 0 28px;
+    color: #67e8f9;
+    font-weight: 800;
+  }
+
+  :root[data-platform="android"] .lol-mobile-event-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-platform="android"] .lol-live-controls {
+    width: 100%;
+    max-width: none;
+    flex: 0 0 auto;
+  }
+
+  :root[data-platform="android"] .lol-live-controls button {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud {
+    width: 100%;
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .hud-board {
+    height: auto;
+    padding: 4px 0;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .player-row {
+    min-height: 38px;
+    height: 38px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .gold-indicator {
+    width: 48px;
+    flex: 0 0 48px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .side {
+    gap: 3px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .items-group {
+    display: none;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .portrait-container {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .stats {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  :root[data-platform="android"] .lol-live-hud .top-info,
+  :root[data-platform="android"] .lol-live-hud .kda {
+    font-size: 9px;
+  }
+}
+
+@media (orientation: landscape) {
+  :root[data-platform="android"] .lol-mobile-event-feed {
+    display: none;
+  }
+}
