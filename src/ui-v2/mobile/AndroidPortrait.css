@@ -436,3 +436,33 @@
     min-height: 40px;
   }
 }
+
+
+@media (max-width: 760px) {
+  :root[data-platform="android"] .dashboard-header:has(> button) {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+  }
+
+  :root[data-platform="android"] .dashboard-header:has(> button) h1 {
+    grid-column: 2;
+  }
+
+  :root[data-platform="android"] .dashboard-header:has(> button) .dashboard-phase {
+    grid-column: 2;
+  }
+
+  :root[data-platform="android"] .dashboard-header:has(> button) .dashboard-date,
+  :root[data-platform="android"] .dashboard-header:has(> button) .dashboard-actions {
+    grid-column: 3;
+  }
+
+  :root[data-platform="android"] .dashboard-header > button:has(svg) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  :root[data-platform="android"] .dashboard-header > [data-orientation] {
+    display: none !important;
+  }
+}
