@@ -37,6 +37,22 @@ const data = Object.fromEntries(
   ]),
 );
 
+// Keep the two DDragon-only champions expected by the timing dataset contract.
+for (const [championId, championRoles] of Object.entries({ Heimerdinger: ["Mid", "Support"], Quinn: ["Top"] })) {
+  data[championId] = {
+    champion_id: championId,
+    roles: championRoles,
+    timing: "Unknown",
+    status: "unknown",
+    confidence: "low",
+    scope: "role-invariant",
+    evidence: "Timing is unknown; no timing classification is asserted. Any future classification must be derived and is not an official Riot designation.",
+    source_basis: [sourceId],
+    review_flags: ["timing_unverified", "generated_build_fallback", "ddragon_only_champion"],
+    last_verified: today,
+  };
+}
+
 const dataset = {
   schemaVersion: 2,
   dataset: "champion-timings",
