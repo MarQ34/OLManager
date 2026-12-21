@@ -61,5 +61,5 @@ const dataset = {
 };
 
 mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, `${JSON.stringify(dataset, null, 2)}\\n`);
+writeFileSync(outputPath, `${JSON.stringify(dataset, null, 2)}\n`);
 console.log(`[champion-timings] generated safe Unknown fallback for ${Object.keys(data).length} visual champions`);
