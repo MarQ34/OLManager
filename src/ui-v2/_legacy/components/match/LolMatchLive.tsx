@@ -941,14 +941,19 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
       const response = await backendClient.skipToEnd({
         dtSec: 0.05,
         speed: 12,
-        maxTicks: 3600,
+        maxTicks: 9000,
       });
       if (backendClientRef.current !== backendClient) return;
 
       backendStateRef.current = response.state;
       backendPendingDtRef.current = 0;
-      finishedRef.current = true;
       setTick((value) => value + 1);
+      if (!response.winner) {
+        setSkipError("Symulacja osiagnela limit czasu bez rozstrzygniecia. Mozesz ponowic.");
+        setRunning(true);
+        return;
+      }
+      finishedRef.current = true;
 
       const finalState: LolSimV1RuntimeState = {
         ...response.state,
@@ -1136,6 +1141,18 @@ export default function LolMatchLive({ gameState, snapshot, blueTeamId, champion
                 ref={canvasRef}
                 className="lol-live-canvas h-[clamp(220px,44vh,680px)] w-auto max-w-full object-contain sm:h-[clamp(260px,50vh,720px)]"
               />
+            </div>
+
+            <div className="lol-mobile-event-feed" aria-label="Ostatnie wydarzenia meczu">
+              {leftEventFeed.slice(0, 4).map((entry) => (
+                <div key={entry.key} className="lol-mobile-event">
+                  <span className="lol-mobile-event-time">{entry.minute}'</span>
+                  <span className="lol-mobile-event-text">{entry.text || entry.type}</span>
+                </div>
+              ))}
+              {leftEventFeed.length === 0 ? (
+                <div className="lol-mobile-event"><span className="lol-mobile-event-text">{t("match.waitingFirstSkirmish")}</span></div>
+              ) : null}
             </div>
 
             <div className="lol-live-controls w-full max-w-[260px] lg:w-[246px]">
