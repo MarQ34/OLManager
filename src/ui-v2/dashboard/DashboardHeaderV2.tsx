@@ -79,7 +79,7 @@ export function DashboardHeaderV2({
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
+    <header className="dashboard-header flex h-12 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
       {hasProfileHistory && (
         <>
           <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label={t("common.back")}>
@@ -107,18 +107,18 @@ export function DashboardHeaderV2({
       })()}
 
       {/* Day phase indicator */}
-      <div className={`flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1 ${phaseColor}`}>
+      <div className={`dashboard-phase flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1 ${phaseColor}`}>
         <span className="text-[10px] font-heading font-bold uppercase tracking-wider">{phaseLabel}</span>
       </div>
 
-      <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1">
+      <div className="dashboard-date flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1">
         <CalendarIcon className="size-3.5 text-primary" />
         <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
           {currentDate}
         </span>
       </div>
 
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="dashboard-actions ml-auto flex items-center gap-1.5">
         <Button variant="outline" size="sm" onClick={onSave} disabled={isSaving} className="h-7 gap-1.5 text-xs">
           {isSaving ? (
             <Loader2 className="size-3.5 animate-spin" />

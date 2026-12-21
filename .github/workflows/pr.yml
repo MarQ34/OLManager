@@ -3,6 +3,7 @@ name: PR validation
 on:
   pull_request:
     branches:
+      - develop
       - development
       - main
   workflow_dispatch:
@@ -40,6 +41,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare champion datasets
+        run: |
+          node ../scripts/generate-champion-relationships.mjs
+          node ../scripts/ensure-champion-timings.mjs
+          node ../scripts/sync-data.mjs
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -127,6 +139,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare champion datasets
+        run: |
+          node scripts/generate-champion-relationships.mjs
+          node scripts/ensure-champion-timings.mjs
 
       - name: Run frontend tests
         run: npm test
@@ -148,6 +164,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare champion datasets
+        run: |
+          node ../scripts/generate-champion-relationships.mjs
+          node ../scripts/ensure-champion-timings.mjs
+          node ../scripts/sync-data.mjs
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable

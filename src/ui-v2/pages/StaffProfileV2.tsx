@@ -109,7 +109,7 @@ export default function StaffProfileV2({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto scrollbar-v2 p-6">
+    <div className="staff-profile-v2 flex h-full flex-col overflow-y-auto scrollbar-v2 p-6">
       <button
         type="button"
         onClick={onClose}

@@ -212,7 +212,7 @@ export function SquadTabV2({
 
   // ─── Render ──────────────────────────────────────────────────────
   return (
-    <div className={cn("flex h-full flex-col gap-4 overflow-y-auto p-6 scrollbar-v2", visible && "animate-fade-in-up")}>
+    <div className={cn("squad-tab flex h-full flex-col gap-4 overflow-y-auto p-6 scrollbar-v2", visible && "animate-fade-in-up")}>
       {hasRoster && (
         <>
           {/* ── Role distribution + alerts ── */}
@@ -240,7 +240,7 @@ export function SquadTabV2({
 
       {/* ── Active Lineup ───────────────────────────────────────── */}
       <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: "0ms", animationFillMode: "forwards" }}>
-      <Card>
+      <Card className="squad-lineup-card">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="font-heading text-sm uppercase tracking-widest text-muted-foreground">
@@ -271,7 +271,7 @@ export function SquadTabV2({
 
                 if (!player) {
                   return (
-                    <div key={slot.role} className="flex items-center gap-3 px-4 py-3 opacity-60">
+                    <div key={slot.role} className="squad-empty-slot flex items-center gap-3 px-4 py-3 opacity-60">
                       <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-dashed border-muted-foreground/30 bg-muted/20">
                         <img src={ROLE_ICON_URLS[slot.role]} alt={roleLabel} className="size-4 object-contain opacity-40" />
                       </div>
@@ -309,7 +309,7 @@ export function SquadTabV2({
                 const annualWage = player.wage;
 
                 return (
-                  <div key={slot.role} onClick={(e) => { if (!(e.target as HTMLElement).closest("select,button")) onSelectPlayer(player.id); }} className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/30">
+                  <div key={slot.role} onClick={(e) => { if (!(e.target as HTMLElement).closest("select,button")) onSelectPlayer(player.id); }} className="squad-player-row flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/30">
                     <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50">
                       <img src={ROLE_ICON_URLS[slot.role]} alt={roleLabel} className="size-4 object-contain opacity-80" />
                     </div>
@@ -433,7 +433,7 @@ export function SquadTabV2({
 
       {/* ── Bench / Substitutes ─────────────────────────────────── */}
       <div className="flex-1 min-h-0 opacity-0 animate-fade-in-up" style={{ animationDelay: "50ms", animationFillMode: "forwards" }}>
-      <Card className="flex h-full flex-col">
+      <Card className="squad-bench-card flex h-full flex-col">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="font-heading text-sm uppercase tracking-widest text-muted-foreground">
@@ -585,7 +585,7 @@ export function SquadTabV2({
                     <button
                       type="button"
                       onClick={() => onSelectPlayer(player.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30"
+                      className="squad-bench-row flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30"
                     >
                       {/* Role icon */}
                       <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50">

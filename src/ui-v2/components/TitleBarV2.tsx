@@ -52,7 +52,7 @@ export function TitleBarV2() {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onDoubleClick={handleDoubleClick}
-      className="flex h-9 shrink-0 items-center justify-between bg-zinc-950 px-3 select-none"
+      className="app-titlebar flex h-9 shrink-0 items-center justify-between bg-zinc-950 px-3 select-none"
     >
       {/* App title */}
       <div className="flex min-w-0 flex-1 items-center gap-2">

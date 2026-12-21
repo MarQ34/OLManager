@@ -123,7 +123,7 @@ export function DashboardSidebarV2({
   }, [activeIndex]);
 
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground">
+    <aside className="dashboard-sidebar flex h-full w-64 shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-3 p-4">
         {teamLogo ? (
           <img src={teamLogo} alt={teamName ?? ""} className="size-9 rounded-md object-contain" />
@@ -246,7 +246,7 @@ function Group({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-3 pt-4 pb-1 font-heading text-[10px] uppercase tracking-widest text-muted-foreground/70">
+    <div className="dashboard-nav-section px-3 pt-4 pb-1 font-heading text-[10px] uppercase tracking-widest text-muted-foreground/70">
       {children}
     </div>
   );

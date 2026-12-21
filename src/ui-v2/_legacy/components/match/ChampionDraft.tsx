@@ -2508,7 +2508,7 @@ export default function ChampionDraft({
   const topSectionHeightClass = seriesBansRequiresTwoRows ? "h-28" : "h-20";
 
   return (
-    <div className={`h-dvh bg-background text-foreground p-2 md:p-4 ${isCompactLayout ? "overflow-y-auto" : "overflow-hidden"}`}>
+    <div className={`android-draft-root h-dvh bg-background text-foreground p-2 md:p-4 ${isCompactLayout ? "overflow-y-auto" : "overflow-hidden"}`}>
       <div className={`w-full max-w-[2000px] 2xl:max-w-[90vw] mx-auto flex flex-col gap-2 md:gap-3 ${isCompactLayout ? "min-h-full overflow-visible pb-3" : "h-full overflow-hidden"}`}>
         <section className="order-2 shrink-0 rounded-md overflow-hidden border border-border">
           <div

@@ -520,7 +520,7 @@ export function TacticsTabV2({ gameState, onGameUpdate }: TacticsTabV2Props) {
 
   // ─── Render ───────────────────────────────────────────────────────
   return (
-    <div className="mx-auto flex max-h-full w-full max-w-7xl flex-col gap-4 overflow-hidden p-6">
+    <div className="android-tactics-tab mx-auto flex max-h-full w-full max-w-7xl flex-col gap-4 overflow-hidden p-6">
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
         {/* ── Left column: 6 tactic sections ────────────────────────── */}
         <div className="flex flex-col gap-4 overflow-y-auto">

@@ -1,0 +1,91 @@
+name: Android APK validation
+
+on:
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android APK (arm64)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Prepare champion datasets
+        run: |
+          node scripts/generate-champion-relationships.mjs
+          node scripts/ensure-champion-timings.mjs
+
+      - name: Build arm64 APK
+        run: npm run tauri android build -- --apk --target aarch64 --ci
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          mkdir -p dist-apk
+          find src-tauri/gen/android/app/build/outputs -type f -name '*.apk' -exec cp {} dist-apk/ \;
+          test -n "$(find dist-apk -maxdepth 1 -type f -name '*.apk' -print -quit)"
+
+      - name: Sign APK for device installation
+        shell: bash
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          UNSIGNED="$(find dist-apk -maxdepth 1 -type f -name "*-unsigned.apk" -print -quit)"
+          test -n "$UNSIGNED"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" dist-apk/OLManager-Android-ARM64-aligned.apk
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/olmanager-debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/olmanager-debug.keystore" \
+            --ks-pass pass:android --key-pass pass:android \
+            --out dist-apk/OLManager-Android-ARM64.apk \
+            dist-apk/OLManager-Android-ARM64-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose dist-apk/OLManager-Android-ARM64.apk
+          rm -f "$UNSIGNED" dist-apk/OLManager-Android-ARM64-aligned.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: olmanager-android-arm64-apk
+          path: dist-apk/*.apk
+          if-no-files-found: error
