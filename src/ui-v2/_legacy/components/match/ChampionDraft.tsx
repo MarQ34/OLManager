@@ -1323,6 +1323,14 @@ export default function ChampionDraft({
           counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
           counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
         });
+        const draftTeamId = aiSide === "blue" ? snapshot.home_team.id : snapshot.away_team.id;
+        const opponentTeamId = aiSide === "blue" ? snapshot.away_team.id : snapshot.home_team.id;
+        const practiceSignal = calculateScrimDraftSignal(
+          scrimReportsByTeamId.get(draftTeamId) ?? [],
+          draftTeamId,
+          opponentTeamId,
+          [{ championId: champion.id, playerId: draftPlayer?.id }],
+        );
         const decision = scoreIndividualDraftPick({
           role: ROLE_ORDER[ownPicks.length] ?? "MID",
           mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
@@ -1331,7 +1339,7 @@ export default function ChampionDraft({
           counterRisk: Math.max(0, -counter),
           roleFit: champion.roleHints.includes(ROLE_ORDER[ownPicks.length] ?? "MID") ? 100 : 40,
           compositionFit: roleNeedBonus / 2,
-          recentPractice: 0,
+          recentPractice: Math.min(100, practiceSignal.comfort * 25),
           executionRisk: Math.max(0, 70 - personality.discipline),
           personality,
         });
@@ -1481,6 +1489,14 @@ export default function ChampionDraft({
             counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
             counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
           });
+          const draftTeamId = aiSide === "blue" ? snapshot.home_team.id : snapshot.away_team.id;
+          const opponentTeamId = aiSide === "blue" ? snapshot.away_team.id : snapshot.home_team.id;
+          const practiceSignal = calculateScrimDraftSignal(
+            scrimReportsByTeamId.get(draftTeamId) ?? [],
+            draftTeamId,
+            opponentTeamId,
+            [{ championId: champion.id, playerId: draftPlayer?.id }],
+          );
           const decision = scoreIndividualDraftPick({
             role: ROLE_ORDER[ownPicks.length] ?? "MID",
             mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
