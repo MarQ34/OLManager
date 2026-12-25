@@ -11,6 +11,7 @@ import { ROLE_ICON_PATHS } from "@/lib/players/roleIcons";
 import championsSeed from "../../../../../assets/simulation/champions.json";
 import championListSeed from "../../../../../assets/simulation/champion-list.json";
 import aiConfigSeed from "../../../../../assets/simulation/ai-config.json";
+import { scoreIndividualDraftPick, deriveDraftPersonality } from "@/ui-v2/_legacy/components/match/draftDecisionEngine";
 import {
   computeBanRecommendationScore as computeUnifiedBanRecommendationScore,
   rankBanCandidates,
@@ -1310,17 +1311,31 @@ export default function ChampionDraft({
       let bestChampion: ChampionData | null = null;
       let bestScore = Number.NEGATIVE_INFINITY;
 
+      const draftPlayer = (aiSide === "blue" ? bluePlayers : redPlayers)[ownPicks.length];
+      const draftPlayerState = gameState?.players.find((candidate) => candidate.id === draftPlayer?.id);
+      const playerAttributes = (draftPlayerState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+      const personality = deriveDraftPersonality(playerAttributes);
       scoringPool.forEach((champion) => {
         const roleNeedBonus =
           missingRoles.length > 0 && champion.roleHints.some((role) => missingRoles.includes(role)) ? 12 : 0;
         let counter = 0;
-
         enemyPicks.forEach((enemyPick) => {
           counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
           counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
         });
-
-        const score = 50 + counter + roleNeedBonus;
+        const decision = scoreIndividualDraftPick({
+          role: ROLE_ORDER[ownPicks.length] ?? "MID",
+          mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
+          metaScore: metaScoreForChampion(champion),
+          counterAdvantage: Math.max(0, counter),
+          counterRisk: Math.max(0, -counter),
+          roleFit: champion.roleHints.includes(ROLE_ORDER[ownPicks.length] ?? "MID") ? 100 : 40,
+          compositionFit: roleNeedBonus / 2,
+          recentPractice: 0,
+          executionRisk: Math.max(0, 70 - personality.discipline),
+          personality,
+        });
+        const score = decision.score;
         if (score > bestScore) {
           bestScore = score;
           bestChampion = champion;
@@ -1433,25 +1448,32 @@ export default function ChampionDraft({
 
         let bestChampion: ChampionData | null = null;
         let bestScore = Number.NEGATIVE_INFINITY;
+        const draftPlayer = (aiSide === "blue" ? bluePlayers : redPlayers)[ownPicks.length];
+        const draftPlayerState = gameState?.players.find((candidate) => candidate.id === draftPlayer?.id);
+        const playerAttributes = (draftPlayerState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+        const personality = deriveDraftPersonality(playerAttributes);
 
         scoringPool.forEach((champion) => {
-          const mastery = resolveTeamChampionMastery(aiSide, champion.id);
-          const meta = metaScoreForChampion(champion);
           const roleNeedBonus =
             missingRoles.length > 0 && champion.roleHints.some((role) => missingRoles.includes(role)) ? 12 : 0;
           let counter = 0;
-
           enemyPicks.forEach((enemyPick) => {
             counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
             counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
           });
-
-          const score =
-            mastery * AI_WEIGHTS.pick.masteryWeight +
-            meta * AI_WEIGHTS.pick.metaWeight +
-            counter +
-            roleNeedBonus;
-
+          const decision = scoreIndividualDraftPick({
+            role: ROLE_ORDER[ownPicks.length] ?? "MID",
+            mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
+            metaScore: metaScoreForChampion(champion),
+            counterAdvantage: Math.max(0, counter),
+            counterRisk: Math.max(0, -counter),
+            roleFit: champion.roleHints.includes(ROLE_ORDER[ownPicks.length] ?? "MID") ? 100 : 40,
+            compositionFit: roleNeedBonus / 2,
+            recentPractice: 0,
+            executionRisk: Math.max(0, 70 - personality.discipline),
+            personality,
+          });
+          const score = decision.score;
           if (score > bestScore) {
             bestScore = score;
             bestChampion = champion;
