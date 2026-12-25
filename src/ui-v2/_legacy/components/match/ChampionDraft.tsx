@@ -1362,7 +1362,8 @@ export default function ChampionDraft({
       resolveEnemyMastery: (championId) => resolvePlayerMastery(targetSide, banOwnerIndex, championId),
       resolveIndividualScore: (candidate) => {
         const mastery = resolvePlayerMastery(targetSide, banOwnerIndex, candidate.championId);
-        const meta = metaScoreForChampion(championById.get(candidate.championId) ?? available[0]);
+        const candidateChampion = championById.get(candidate.championId);
+        const meta = candidateChampion ? metaScoreForChampion(candidateChampion) : 12;
         return scoreIndividualDraftBan({
           enemyRoleMastery: mastery,
           metaScore: meta,
@@ -1519,7 +1520,8 @@ export default function ChampionDraft({
         resolveEnemyMastery: (championId) => resolvePlayerMastery(targetSide, banOwnerIndex, championId),
         resolveIndividualScore: (candidate) => {
           const mastery = resolvePlayerMastery(targetSide, banOwnerIndex, candidate.championId);
-          const meta = metaScoreForChampion(championById.get(candidate.championId) ?? available[0]);
+          const candidateChampion = championById.get(candidate.championId);
+          const meta = candidateChampion ? metaScoreForChampion(candidateChampion) : 12;
           return scoreIndividualDraftBan({
             enemyRoleMastery: mastery,
             metaScore: meta,
