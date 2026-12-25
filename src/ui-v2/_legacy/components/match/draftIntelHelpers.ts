@@ -32,6 +32,7 @@ interface RankBanCandidatesParams {
   resolveEnemyMastery: (championId: string) => number;
   resolveMetaScore: (championId: string) => number;
   resolveScoringContext?: (candidate: BanCandidateInput) => BanScoringContext;
+  resolveIndividualScore?: (candidate: BanCandidateInput) => number;
 }
 
 export interface RankedBanCandidate {
@@ -105,6 +106,7 @@ export function rankBanCandidates({
   resolveEnemyMastery,
   resolveMetaScore,
   resolveScoringContext,
+  resolveIndividualScore,
 }: RankBanCandidatesParams): RankedBanCandidate[] {
   const roleRelevant = available.filter((champion) => {
     if (enemyCoveredRoles.size === 0) return true;
@@ -128,7 +130,7 @@ export function rankBanCandidates({
       const enemyJungleLocked = contextual?.enemyJungleLocked ?? enemyCoveredRoles.has("JUNGLE");
       const draftHashSeed = contextual?.draftHashSeed ?? `ban:${candidate.championId}`;
 
-      const score = computeBanRecommendationScore({
+      const score = resolveIndividualScore?.(candidate) ?? computeBanRecommendationScore({
         enemyMastery,
         metaScore,
         tier,
