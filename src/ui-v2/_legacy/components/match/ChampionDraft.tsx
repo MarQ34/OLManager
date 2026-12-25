@@ -11,6 +11,7 @@ import { ROLE_ICON_PATHS } from "@/lib/players/roleIcons";
 import championsSeed from "../../../../../assets/simulation/champions.json";
 import championListSeed from "../../../../../assets/simulation/champion-list.json";
 import aiConfigSeed from "../../../../../assets/simulation/ai-config.json";
+import { scoreIndividualDraftPick, scoreIndividualDraftBan, deriveDraftPersonality } from "@/ui-v2/_legacy/components/match/draftDecisionEngine";
 import {
   computeBanRecommendationScore as computeUnifiedBanRecommendationScore,
   rankBanCandidates,
@@ -1310,17 +1311,39 @@ export default function ChampionDraft({
       let bestChampion: ChampionData | null = null;
       let bestScore = Number.NEGATIVE_INFINITY;
 
+      const draftPlayer = (aiSide === "blue" ? bluePlayers : redPlayers)[ownPicks.length];
+      const draftPlayerState = gameState?.players.find((candidate) => candidate.id === draftPlayer?.id);
+      const playerAttributes = (draftPlayerState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+      const personality = deriveDraftPersonality(playerAttributes);
       scoringPool.forEach((champion) => {
         const roleNeedBonus =
           missingRoles.length > 0 && champion.roleHints.some((role) => missingRoles.includes(role)) ? 12 : 0;
         let counter = 0;
-
         enemyPicks.forEach((enemyPick) => {
           counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
           counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
         });
-
-        const score = 50 + counter + roleNeedBonus;
+        const draftTeamId = aiSide === "blue" ? snapshot.home_team.id : snapshot.away_team.id;
+        const opponentTeamId = aiSide === "blue" ? snapshot.away_team.id : snapshot.home_team.id;
+        const practiceSignal = calculateScrimDraftSignal(
+          scrimReportsByTeamId.get(draftTeamId) ?? [],
+          draftTeamId,
+          opponentTeamId,
+          [{ championId: champion.id, playerId: draftPlayer?.id }],
+        );
+        const decision = scoreIndividualDraftPick({
+          role: ROLE_ORDER[ownPicks.length] ?? "MID",
+          mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
+          metaScore: metaScoreForChampion(champion),
+          counterAdvantage: Math.max(0, counter),
+          counterRisk: Math.max(0, -counter),
+          roleFit: champion.roleHints.includes(ROLE_ORDER[ownPicks.length] ?? "MID") ? 100 : 40,
+          compositionFit: roleNeedBonus / 2,
+          recentPractice: Math.min(100, practiceSignal.comfort * 25),
+          executionRisk: Math.max(0, 70 - personality.discipline),
+          personality,
+        });
+        const score = decision.score;
         if (score > bestScore) {
           bestScore = score;
           bestChampion = champion;
@@ -1333,13 +1356,33 @@ export default function ChampionDraft({
     const targetSide = enemySideFor(currentStep.side);
     const targetPicks = targetSide === "blue" ? bluePicks : redPicks;
     const enemyCoveredRoles = assignedRolesForSelections(targetPicks);
+    const banOwnerIndex = Math.min(4, currentStep.side === "blue" ? blueBans.length : redBans.length);
+    const banActor = (currentStep.side === "blue" ? bluePlayers : redPlayers)[banOwnerIndex];
+    const banActorState = gameState?.players.find((candidate) => candidate.id === banActor?.id);
+    const banActorAttributes = (banActorState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+    const banPersonality = deriveDraftPersonality(banActorAttributes);
     const ranked = rankBanCandidates({
       available: available.map((champion) => ({
         championId: champion.id,
         roleHints: champion.roleHints,
       })),
       enemyCoveredRoles,
-      resolveEnemyMastery: (championId) => resolveTeamChampionMastery(targetSide, championId),
+      resolveEnemyMastery: (championId) => resolvePlayerMastery(targetSide, banOwnerIndex, championId),
+      resolveIndividualScore: (candidate) => {
+        const mastery = resolvePlayerMastery(targetSide, banOwnerIndex, candidate.championId);
+        const candidateChampion = championById.get(candidate.championId);
+        const meta = candidateChampion ? metaScoreForChampion(candidateChampion) : 12;
+        return scoreIndividualDraftBan({
+          enemyRoleMastery: mastery,
+          metaScore: meta,
+          laneThreat: candidate.roleHints.includes(ROLE_ORDER[banOwnerIndex]) ? 85 : 35,
+          flexThreat: candidate.roleHints.length >= 2 ? 80 : 20,
+          compositionThreat: meta >= 16 ? 75 : 35,
+          signatureThreat: mastery >= 90 ? 100 : mastery >= 70 ? 55 : 15,
+          banPriority: banPersonality.discipline,
+          playerPersonality: banPersonality,
+        }).score;
+      },
       resolveMetaScore: (championId) => {
         const champion = championById.get(championId);
         return champion ? metaScoreForChampion(champion) : 0;
@@ -1433,25 +1476,40 @@ export default function ChampionDraft({
 
         let bestChampion: ChampionData | null = null;
         let bestScore = Number.NEGATIVE_INFINITY;
+        const draftPlayer = (aiSide === "blue" ? bluePlayers : redPlayers)[ownPicks.length];
+        const draftPlayerState = gameState?.players.find((candidate) => candidate.id === draftPlayer?.id);
+        const playerAttributes = (draftPlayerState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+        const personality = deriveDraftPersonality(playerAttributes);
 
         scoringPool.forEach((champion) => {
-          const mastery = resolveTeamChampionMastery(aiSide, champion.id);
-          const meta = metaScoreForChampion(champion);
           const roleNeedBonus =
             missingRoles.length > 0 && champion.roleHints.some((role) => missingRoles.includes(role)) ? 12 : 0;
           let counter = 0;
-
           enemyPicks.forEach((enemyPick) => {
             counter += counterValue(champion.id, enemyPick.championId) * AI_WEIGHTS.pick.counterAdvantageWeight;
             counter -= counterValue(enemyPick.championId, champion.id) * AI_WEIGHTS.pick.counterRiskWeight;
           });
-
-          const score =
-            mastery * AI_WEIGHTS.pick.masteryWeight +
-            meta * AI_WEIGHTS.pick.metaWeight +
-            counter +
-            roleNeedBonus;
-
+          const draftTeamId = aiSide === "blue" ? snapshot.home_team.id : snapshot.away_team.id;
+          const opponentTeamId = aiSide === "blue" ? snapshot.away_team.id : snapshot.home_team.id;
+          const practiceSignal = calculateScrimDraftSignal(
+            scrimReportsByTeamId.get(draftTeamId) ?? [],
+            draftTeamId,
+            opponentTeamId,
+            [{ championId: champion.id, playerId: draftPlayer?.id }],
+          );
+          const decision = scoreIndividualDraftPick({
+            role: ROLE_ORDER[ownPicks.length] ?? "MID",
+            mastery: resolvePlayerMastery(aiSide, ownPicks.length, champion.id),
+            metaScore: metaScoreForChampion(champion),
+            counterAdvantage: Math.max(0, counter),
+            counterRisk: Math.max(0, -counter),
+            roleFit: champion.roleHints.includes(ROLE_ORDER[ownPicks.length] ?? "MID") ? 100 : 40,
+            compositionFit: roleNeedBonus / 2,
+            recentPractice: 0,
+            executionRisk: Math.max(0, 70 - personality.discipline),
+            personality,
+          });
+          const score = decision.score;
           if (score > bestScore) {
             bestScore = score;
             bestChampion = champion;
@@ -1464,13 +1522,33 @@ export default function ChampionDraft({
       const targetSide = enemySideFor(step.side);
       const targetPicks = targetSide === "blue" ? nextBluePicks : nextRedPicks;
       const enemyCoveredRoles = assignedRolesForSelections(targetPicks);
+      const banOwnerIndex = Math.min(4, step.side === "blue" ? nextBlueBans.length : nextRedBans.length);
+      const banActor = (step.side === "blue" ? bluePlayers : redPlayers)[banOwnerIndex];
+      const banActorState = gameState?.players.find((candidate) => candidate.id === banActor?.id);
+      const banActorAttributes = (banActorState as unknown as { attributes?: Record<string, unknown> } | undefined)?.attributes ?? {};
+      const banPersonality = deriveDraftPersonality(banActorAttributes);
       const ranked = rankBanCandidates({
         available: available.map((champion) => ({
           championId: champion.id,
           roleHints: champion.roleHints,
         })),
         enemyCoveredRoles,
-        resolveEnemyMastery: (championId) => resolveTeamChampionMastery(targetSide, championId),
+        resolveEnemyMastery: (championId) => resolvePlayerMastery(targetSide, banOwnerIndex, championId),
+        resolveIndividualScore: (candidate) => {
+          const mastery = resolvePlayerMastery(targetSide, banOwnerIndex, candidate.championId);
+          const candidateChampion = championById.get(candidate.championId);
+          const meta = candidateChampion ? metaScoreForChampion(candidateChampion) : 12;
+          return scoreIndividualDraftBan({
+            enemyRoleMastery: mastery,
+            metaScore: meta,
+            laneThreat: candidate.roleHints.includes(ROLE_ORDER[banOwnerIndex]) ? 85 : 35,
+            flexThreat: candidate.roleHints.length >= 2 ? 80 : 20,
+            compositionThreat: meta >= 16 ? 75 : 35,
+            signatureThreat: mastery >= 90 ? 100 : mastery >= 70 ? 55 : 15,
+            banPriority: banPersonality.discipline,
+            playerPersonality: banPersonality,
+          }).score;
+        },
         resolveMetaScore: (championId) => {
           const champion = championById.get(championId);
           return champion ? metaScoreForChampion(champion) : 0;
